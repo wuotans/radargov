@@ -89,7 +89,7 @@ Ao usar cron, configure rotação dos logs, métricas e alertas.
 2. Configure \`ASAAS_API_KEY\`, \`ASAAS_BASE_URL\` e \`ASAAS_WEBHOOK_TOKEN\`.
 3. No Asaas, cadastre a URL pública \`https://SEU-DOMINIO/webhooks/asaas\` e o mesmo token de autenticação.
 4. Eventos de pagamento confirmados/recebidos ativam o plano. Eventos de atraso ou estorno suspendem. Webhook autentica o cabeçalho \`asaas-access-token\`.
-5. **Antes de cobrar clientes reais**, implemente e valide o fluxo de visualização da primeira fatura, cancelamento de assinatura e atualização de planos. A versão inicial cria a assinatura via API, tenta localizar a primeira fatura e acompanha os webhooks. O cancelamento de assinatura ainda requer implementação e validação antes de produção.
+5. **Antes de cobrar clientes reais**, valide com a conta sandbox o fluxo da primeira fatura, os webhooks e o cancelamento recorrente. A interface permite cancelar pelo Asaas e consultar a primeira fatura quando a API a disponibiliza. Atualização de plano e política de reembolso exigem definição e testes adicionais.
 
 **Nunca** marque assinaturas como pagas pela resposta do navegador.
 
@@ -109,7 +109,7 @@ Defina \`GEMINI_API_KEY\` e \`GEMINI_MODEL\`. O botão de análise consulta a AP
 
 \`\`\`bash
 python -m compileall -q app
-pytest -q
+python -m pytest -q
 \`\`\`
 
 CI está configurado em \`.github/workflows/ci.yml\`.
