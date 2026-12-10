@@ -7,7 +7,7 @@
 <input type="hidden" name="csrf" value="{{csrf}}">
 <h3>Dados do negócio</h3>
 <div class="form-row"><label>CNPJ (opcional)<input name="cnpj" id="cnpj" maxlength="18" placeholder="00.000.000/0000-00" value="{{company.cnpj if company else ''}}"></label><button class="btn btn-outline align-bottom" type="button" onclick="lookupCnpj()">Consultar CNPJ</button></div>
-<p id="cnpj-feedback" class="field-hint">Consulta via BrasilAPI; revise os dados antes de salvar.</p>
+<p id="cnpj-feedback" class="field-hint">Consulta via BrasilAPI; revise os dados antes de salvar.</p><label>CNAE principal (informativo)<input name="cnae" id="cnae" maxlength="80" value="{{company.cnae if company else ''}}" placeholder="Código CNAE"></label>
 <label>Razão social / nome da empresa<input name="company_name" id="company_name" required minlength="2" maxlength="255" value="{{company.name if company else ''}}" placeholder="Nome da empresa"></label>
 <div class="form-row"><label>UF (opcional)<input name="uf" id="uf" maxlength="2" value="{{company.uf if company else ''}}" placeholder="MT"></label><label>Cidade (opcional)<input name="city" id="city" maxlength="140" value="{{company.city if company else ''}}" placeholder="Cuiabá"></label></div>
 <h3>Inteligência e filtros</h3><label>Palavras-chave do que você vende ou presta<textarea name="keywords" rows="4" maxlength="1500" placeholder="desenvolvimento web, software, criação de sites, hospedagem">{{company.keywords if company else ''}}</textarea><small>Separe por vírgulas. São essas expressões que determinam as correspondências.</small></label>
@@ -22,7 +22,7 @@ async function lookupCnpj(){
  el.textContent='Consultando CNPJ...';
  const form=new FormData();form.append('csrf',{{csrf|tojson}});form.append('cnpj',cnpj);
  try{const r=await fetch('/api/cnpj',{method:'POST',body:form});const d=await r.json();if(!r.ok)throw Error(d.error||'Falha na consulta');
- document.getElementById('company_name').value=d.name||'';document.getElementById('uf').value=d.uf||'';document.getElementById('city').value=d.city||'';
+ document.getElementById('company_name').value=d.name||'';document.getElementById('uf').value=d.uf||'';document.getElementById('city').value=d.city||'';document.getElementById('cnae').value=d.cnae||'';
  el.textContent='Dados encontrados. CNAE principal: '+(d.cnae||'não informado')+'. Revise suas palavras-chave.';}
  catch(e){el.textContent=e.message;}
 }
