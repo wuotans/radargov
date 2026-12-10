@@ -46,6 +46,7 @@ class User(Base):
     trial_until = Column(String(32), nullable=False)
     asaas_customer = Column(String(100), default="")
     asaas_subscription = Column(String(100), unique=True, nullable=True)
+    invoice_url = Column(Text, default="")
     created_at = Column(String(32), default=lambda:datetime.now(TZ).isoformat())
 
 
@@ -267,7 +268,7 @@ def signup(request: Request, name: str=Form(...), email: str=Form(...),
         FAILS[ip].append(time.time())
         return render(request,"auth.html",db,mode="signup",error="E-mail já cadastrado")
     user=User(name=name.strip()[:140],email=email,password_hash=passwords.hash(password),
-         role="admin" if email==os.getenv("ADMIN_EMAIL","").lower() else "client",
+         role="client",
          status="trial",trial_until=(datetime.now(TZ).date()+timedelta(days=7)).isoformat())
     db.add(user)
     db.commit()
@@ -307,7 +308,9 @@ def dashboard(request: Request, favorited: bool=False, query: str="", db: Sessio
 @app.get("/oportunidade/{ref}",response_class=HTMLResponse)
 def detail(request: Request,ref:str,db:Session=Depends(get_db)):
     user=authenticated(request,db)
-    company, match, opp=allowed_opportunity(user,ref,db)
+    company, match, opp=allowed_opportunity(user,ref.replace("~","/"),db)
+    if not active_user(user):
+        return redirect("/planos")
     return render(request,"detail.html",db,match=match,opp=opp,active=active_user(user))
 
 
@@ -315,7 +318,7 @@ def detail(request: Request,ref:str,db:Session=Depends(get_db)):
 def favorite(request: Request,ref:str,csrf:str=Form(...),db:Session=Depends(get_db)):
     check_csrf(request,csrf)
     user=authenticated(request,db)
-    _, match, _=allowed_opportunity(user,ref,db)
+    _, match, _=allowed_opportunity(user,ref.replace("~","/"),db)
     match.favorite=not match.favorite
     db.commit()
     return redirect("/oportunidade/"+ref)
@@ -327,7 +330,7 @@ def analyze(request: Request,ref:str,csrf:str=Form(...),db:Session=Depends(get_d
     user=authenticated(request,db)
     if not active_user(user):
         return redirect("/planos")
-    _, match, opp=allowed_opportunity(user,ref,db)
+    _, match, opp=allowed_opportunity(user,ref.replace("~","/"),db)
     if not match.summary:
         try:
             match.summary=gemini_summary(opp.title,opp.agency)
@@ -418,6 +421,7 @@ def subscribe(request:Request,csrf:str=Form(...),plan:str=Form(...),db:Session=D
     user.plan=plan
     user.asaas_customer=result["customer"]
     user.asaas_subscription=result["subscription"]
+    user.invoice_url=result.get("invoice_url","")
     user.status="pending" # Só o webhook autenticado ativa o plano.
     db.commit()
     return redirect("/planos?status=aguardando")
