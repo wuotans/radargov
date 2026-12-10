@@ -21,7 +21,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from sqlalchemy.exc import IntegrityError
 from pwdlib import PasswordHash
 
-from app.services import cnpj_valid, clean_cnpj, get_cnpj, create_subscription, gemini_summary
+from app.services import cnpj_valid, clean_cnpj, get_cnpj, create_subscription, gemini_summary, asaas_request
 
 ROOT = Path(__file__).resolve().parent.parent
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./radargov.db")
@@ -400,6 +400,16 @@ def lookup_cnpj(request:Request,csrf:str=Form(...),cnpj:str=Form(...),
 
 @app.get("/planos",response_class=HTMLResponse)
 def pricing(request:Request,db:Session=Depends(get_db)):
+    user = user_for(request,db)
+    if user and user.asaas_subscription and user.status == "pending" and not user.invoice_url:
+        try:
+            payments = asaas_request("GET",f"/subscriptions/{user.asaas_subscription}/payments",{})
+            items = payments.get("data") or []
+            if items and items[0].get("invoiceUrl"):
+                user.invoice_url = items[0]["invoiceUrl"]
+                db.commit()
+        except Exception:
+            pass
     return render(request,"pricing.html",db,error="")
 
 
@@ -425,6 +435,33 @@ def subscribe(request:Request,csrf:str=Form(...),plan:str=Form(...),db:Session=D
     user.status="pending" # Só o webhook autenticado ativa o plano.
     db.commit()
     return redirect("/planos?status=aguardando")
+
+
+@app.post("/cancelar-assinatura")
+def cancel_subscription(request:Request,csrf:str=Form(...),db:Session=Depends(get_db)):
+    check_csrf(request,csrf)
+    user=authenticated(request,db)
+    if not user.asaas_subscription:
+        return redirect("/planos")
+    try:
+        asaas_request("DELETE",f"/subscriptions/{user.asaas_subscription}",{})
+    except Exception:
+        return render(request,"pricing.html",db,error="Não foi possível cancelar pelo Asaas. Tente novamente ou solicite suporte.")
+    user.status="canceled"
+    user.asaas_subscription=None
+    user.invoice_url=""
+    db.commit()
+    return redirect("/planos?status=cancelado")
+
+
+@app.get("/privacidade",response_class=HTMLResponse)
+def privacy(request:Request,db:Session=Depends(get_db)):
+    return render(request,"legal.html",db,page="privacidade")
+
+
+@app.get("/termos",response_class=HTMLResponse)
+def terms(request:Request,db:Session=Depends(get_db)):
+    return render(request,"legal.html",db,page="termos")
 
 
 @app.post("/webhooks/asaas")
