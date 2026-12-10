@@ -22,6 +22,16 @@ jobs:
         run: find php -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Prepare release
         env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          ASAAS_API_KEY: ${{ secrets.ASAAS_API_KEY }}
+          ASAAS_WEBHOOK_TOKEN: ${{ secrets.ASAAS_WEBHOOK_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
           FTP_DIR: ${{ secrets.FTP_SERVER_DIR }}
         run: |
           set -euo pipefail
@@ -29,6 +39,9 @@ jobs:
             echo "::error::Configure FTP_SERVER_DIR como ./ para a conta FTP restrita ao subdomínio RadarGov"
             exit 1
           fi
+          for key in DB_HOST DB_NAME DB_USER DB_PASSWORD; do
+            if [[ -z "${!key}" ]]; then echo "::error::Missing secret $key"; exit 1; fi
+          done
           mkdir -p release
           cp php/bootstrap.php php/cron.php php/config.example.php php/public/index.php php/public/style.css php/public/.htaccess release/
           # A aplicação encontra os arquivos privados na mesma pasta de publicação.
@@ -42,6 +55,20 @@ jobs:
           Require all denied
           </FilesMatch>
           HTACCESS
+          php <<'PHP'
+          <?php
+          $config = require 'php/config.example.php';
+          $config['dsn'] = 'mysql:host='.getenv('DB_HOST').';port='.(getenv('DB_PORT') ?: '3306').';dbname='.getenv('DB_NAME').';charset=utf8mb4';
+          $config['db_user'] = getenv('DB_USER');
+          $config['db_password'] = getenv('DB_PASSWORD');
+          $config['base_url'] = 'https://radargov.pantanalweb.com.br';
+          foreach (['asaas_key'=>'ASAAS_API_KEY','asaas_webhook'=>'ASAAS_WEBHOOK_TOKEN','gemini_key'=>'GEMINI_API_KEY','wa_token'=>'WHATSAPP_TOKEN','wa_phone'=>'WHATSAPP_PHONE_NUMBER_ID'] as $key=>$env) {
+              $config[$key] = getenv($env) ?: '';
+          }
+          file_put_contents('release/config.php', "<?php\nreturn ".var_export($config,true).";\n");
+          PHP
+          chmod 600 release/config.php
+          php -l release/config.php
           php -l release/index.php
       - name: Sync HostGator
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
