@@ -91,7 +91,7 @@ def asaas_request(method: str, path: str, payload: dict) -> dict:
         response = client.request(method, base + path, json=payload,
             headers={"access_token":token,"Content-Type":"application/json","User-Agent":"RadarGov/1.0"})
         response.raise_for_status()
-        return response.json()
+        return response.json() if response.content else {}
 
 
 def create_subscription(name: str, email: str, cnpj: str, plan: str) -> dict:
