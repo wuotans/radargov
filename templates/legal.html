@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{% if page == 'privacidade' %}Privacidade{% else %}Termos de uso{% endif %} · RadarGov{% endblock %}
+{% block content %}
+<main class="dashboard-bg"><div class="container narrow page-content">
+<span class="kicker">INFORMAÇÕES IMPORTANTES</span>
+{% if page == 'privacidade' %}
+<h1>Política de Privacidade</h1>
+<div class="alert alert-warning">Modelo inicial. Antes da publicação comercial, identifique o controlador, CNPJ, contato e prazos de retenção definidos pela empresa responsável.</div>
+<div class="white-panel"><h2>Dados tratados</h2><p>Para cadastrar sua conta e enviar alertas, o RadarGov trata nome, e-mail, hash de senha, perfil da empresa, CNPJ informado, preferências e número de WhatsApp, quando autorizado.</p>
+<h2>Finalidades</h2><p>Autenticação e gerenciamento da conta, identificação de oportunidades de contratação pública, comunicação solicitada pelo assinante, segurança e gestão de pagamentos recorrentes.</p>
+<h2>Fornecedores</h2><p>Informações necessárias poderão ser compartilhadas com prestadores de infraestrutura e com os provedores de envio de mensagens, inteligência artificial e pagamentos, conforme as funcionalidades ativadas.</p>
+<h2>Escolha e cancelamento</h2><p>O recebimento de mensagens no WhatsApp é opcional e pode ser interrompido a qualquer momento na área "Minha empresa". O titular poderá solicitar acesso, correção ou exclusão pelos canais de atendimento disponibilizados pelo operador após o lançamento.</p>
+<h2>Segurança</h2><p>As senhas são armazenadas com hash criptográfico. O RadarGov recomenda conexão HTTPS e não solicita senhas de serviços governamentais.</p></div>
+{% else %}
+<h1>Termos de Uso</h1>
+<div class="alert alert-warning">Texto de referência para a fase de desenvolvimento. Deve ser revisado juridicamente e complementado com os dados legais do prestador antes do lançamento.</div>
+<div class="white-panel"><h2>Objeto</h2><p>RadarGov é um serviço de monitoramento de publicações de licitações e exibição de correspondências por palavras-chave e localização informadas pelo cliente.</p>
+<h2>Limitações</h2><p>As informações vêm de fontes públicas sujeitas a interrupções, correções e atualizações. A plataforma não garante cobertura integral, qualificação do fornecedor nem vitória em licitação. A leitura integral do edital e dos documentos oficiais é responsabilidade do usuário.</p>
+<h2>Planos e cobranças</h2><p>Os planos são recorrentes e os pagamentos dependem de confirmação do provedor de pagamento. A assinatura pode ser cancelada na área de planos; cobranças já geradas e reembolsos são tratados conforme condições contratuais que deverão ser publicadas antes das vendas.</p>
+<h2>Uso permitido</h2><p>Não é permitido explorar, interferir ou acessar contas de terceiros sem autorização, nem usar o sistema para disparos não solicitados.</p>
+<h2>Alterações</h2><p>Atualizações de funcionalidades, condições comerciais e políticas serão disponibilizadas pelos canais oficiais do serviço.</p></div>
+{% endif %}</div></main>
+{% endblock %}
