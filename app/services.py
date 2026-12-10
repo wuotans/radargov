@@ -3,6 +3,7 @@ import os
 from datetime import date, timedelta
 from decimal import Decimal
 import httpx
+import re
 
 PNCP = os.getenv("PNCP_BASE_URL", "https://pncp.gov.br/api/consulta/v1").rstrip("/")
 
@@ -32,6 +33,14 @@ def get_cnpj(cnpj: str) -> dict:
         data = response.json()
     return {"name": data.get("razao_social",""), "uf": data.get("uf",""),
             "city": data.get("municipio",""), "cnae": str(data.get("cnae_fiscal",""))}
+
+
+def pncp_link(ref: str) -> str:
+    match = re.fullmatch(r"(\d{14})-\d+-(\d+)/(\d{4})",ref)
+    if not match:
+        return "https://pncp.gov.br/app/editais"
+    cnpj, seq, year = match.groups()
+    return f"https://pncp.gov.br/app/editais/{cnpj}/{year}/{seq}"
 
 
 def collect_pncp(days: int = 2, max_pages: int = 10) -> list[dict]:
@@ -66,7 +75,7 @@ def collect_pncp(days: int = 2, max_pages: int = 10) -> list[dict]:
                         "deadline":str(row.get("dataEncerramentoProposta") or "")[:10],
                         "value":float(row.get("valorTotalEstimado") or 0),
                         "modality":(row.get("modalidadeNome") or "")[:120],
-                        "url":"https://pncp.gov.br/app/editais/" + ref.replace("-","/",2) if ref.count("-") >= 2 else "https://pncp.gov.br/app/editais",
+                        "url":pncp_link(ref),
                     }
                 if not rows or page >= int(payload.get("totalPaginas") or 1):
                     break
@@ -97,7 +106,15 @@ def create_subscription(name: str, email: str, cnpj: str, plan: str) -> dict:
         "customer":result["id"], "billingType":"UNDEFINED","value":amounts[plan],
         "nextDueDate":(date.today()+timedelta(days=1)).isoformat(),
         "cycle":"MONTHLY","description":"RadarGov - Plano "+plan.title()})
-    return {"customer":result["id"],"subscription":sub["id"],"invoice_url":sub.get("invoiceUrl","")}
+    invoice_url = sub.get("invoiceUrl", "")
+    try:
+        payments = asaas_request("GET",f"/subscriptions/{sub['id']}/payments",{})
+        invoices = payments.get("data") or []
+        if invoices:
+            invoice_url = invoices[0].get("invoiceUrl",invoice_url)
+    except (httpx.HTTPError, KeyError):
+        pass
+    return {"customer":result["id"],"subscription":sub["id"],"invoice_url":invoice_url}
 
 
 def send_whatsapp(phone: str, company: str, count: int, dashboard: str) -> dict:
