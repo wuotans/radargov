@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Minha empresa · RadarGov{% endblock %}
-{% block content %}<main class="dashboard-bg"><div class="container narrow page-content"><a class="back-link" href="/dashboard">← Voltar ao painel</a><div class="page-heading"><div><span class="kicker">CONFIGURAÇÃO DO RADAR</span><h1>Perfil da empresa</h1><p>Quanto mais precisas as informações, melhores os resultados.</p></div></div>
+{% block content %}<main class="dashboard-bg"><div class="container narrow page-content"><a class="back-link" href="/empresas">← Todas as empresas</a><div class="page-heading"><div><span class="kicker">CONFIGURAÇÃO DO RADAR</span><h1>Perfil da empresa</h1><p>Quanto mais precisas as informações, melhores os resultados.</p></div></div>
 {% if error %}<div class="alert alert-error">{{error}}</div>{% endif %}
 {% if success %}<div class="alert alert-success">{{success}}</div>{% endif %}
 <form class="white-panel form-stack" method="post" action="/configuracoes">
