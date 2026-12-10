@@ -9,9 +9,9 @@ SaaS multiempresa de monitoramento de licitações públicas, com captura do **P
 - Landing page responsiva, login e cadastro com senha Argon2.
 - Sessão assinada, proteção CSRF de formulários e limitação básica de tentativas de login.
 - Teste grátis de sete dias; controle de estado da assinatura.
-- Cadastro de empresa (CNPJ opcional, BrasilAPI, região, palavras-chave e opt-in).
+- Cadastro de até cinco empresas no plano Empresarial (CNPJ opcional, BrasilAPI, CNAE informativo, região, palavras-chave e opt-in).
 - Consulta paginada de licitações por modalidade no PNCP e persistência sem duplicação.
-- Pontuação **heurística** de aderência por palavras-chave e UF, visível e auditável.
+- Pontuação **heurística** de aderência por palavras-chave e UF, visível e auditável. O CNAE é exibido, mas não compõe a pontuação nesta versão.
 - Dashboard com pesquisa, favoritos e filtro de relevância; detalhe com link oficial.
 - Resumo de oportunidade via Gemini, sob demanda, com armazenamento em cache.
 - Assinatura recorrente no Asaas e webhook autenticado/idempotente.
