@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Meu radar · RadarGov{% endblock %}
+{% block content %}<main class="dashboard-bg"><div class="container app-shell">
+<div class="page-heading"><div><span class="kicker">PAINEL DO CLIENTE</span><h1>Bom dia, {{user.name.split(' ')[0]}} <span>✦</span></h1><p>As oportunidades selecionadas para a sua empresa.</p></div><a class="btn btn-outline" href="/configuracoes">⚙ Ajustar filtros</a></div>
+{% if not company %}<div class="empty-card"><div class="empty-icon">◈</div><h2>Configure seu radar</h2><p>Cadastre sua empresa e as palavras-chave para começar a receber oportunidades.</p><a href="/configuracoes" class="btn btn-primary">Configurar agora ↗</a></div>
+{% else %}
+{% if not active %}<div class="alert alert-warning">Sua assinatura está inativa ou o teste terminou. <a href="/planos">Ver planos</a>. Os alertas estão pausados.</div>{% endif %}
+<div class="dashboard-stats">
+<div class="metric"><span>OPORTUNIDADES COMPATÍVEIS</span><strong>{{items|length}}</strong><small>Filtradas para o seu perfil</small></div>
+<div class="metric"><span>EMPRESA MONITORADA</span><strong class="metric-sm">{{company.name}}</strong><small>{{company.uf or 'Todo Brasil'}}</small></div>
+<div class="metric"><span>NOTIFICAÇÕES</span><strong class="metric-sm">{% if company.opt_in %}Ativadas{% else %}Desativadas{% endif %}</strong><small>WhatsApp diário</small></div>
+</div>
+<div class="toolbar"><div><h2>Oportunidades para você</h2><p>Resultados ordenados por compatibilidade.</p></div><form method="get" action="/dashboard" class="filters"><input type="search" name="query" placeholder="Buscar por objeto ou órgão" value="{{query}}"><label class="checkbox-inline"><input type="checkbox" name="favorited" value="true" {% if favorited %}checked{% endif %}> Favoritos</label><button class="btn btn-dark" type="submit">Filtrar</button></form></div>
+{% if items %}<div class="opps-list">
+{% for match,opp in items %}<a href="/oportunidade/{{opp.ref}}" class="opp-row"><div class="opp-main"><span class="opp-type">{{opp.modality or 'Licitação'}}</span><h3>{{opp.title}}</h3><p>⌂ {{opp.agency}} · {{opp.city or 'Brasil'}}{% if opp.uf %}/{{opp.uf}}{% endif %}</p><div class="opp-meta"><span>◷ Prazo: {{opp.deadline or 'Consultar edital'}}</span><span>◈ {{currency(opp.value)}}</span>{% if match.favorite %}<span>★ Favorito</span>{% endif %}</div></div><div class="opp-side"><span class="score">{{match.score}}% <small>match</small></span><span class="opp-view">Ver detalhes ↗</span></div></a>{% endfor %}
+</div>{% else %}<div class="empty-card"><div class="empty-icon">⌕</div><h3>Seu radar ainda não encontrou resultados</h3><p>Confira suas palavras-chave e aguarde a próxima coleta do PNCP. Nenhuma licitação fictícia é apresentada aqui.</p><a href="/configuracoes" class="btn btn-outline">Revisar preferências</a></div>{% endif %}
+{% endif %}
+</div></main>{% endblock %}

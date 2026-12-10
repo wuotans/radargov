@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><div class="container hero-grid">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="pulse"></span> INTELIGÊNCIA EM LICITAÇÕES PÚBLICAS</div>
+    <h1>O governo compra.<br><em>Sua empresa</em><br>fica sabendo.</h1>
+    <p>Receba oportunidades de licitação alinhadas ao seu negócio, filtradas de forma inteligente e entregues todos os dias no WhatsApp.</p>
+    <div class="hero-actions"><a class="btn btn-primary" href="/cadastro">Encontrar oportunidades <span>↗</span></a><a class="btn btn-ghost" href="#como-funciona">Entenda como funciona <span>↓</span></a></div>
+    <div class="hero-proof"><div class="avatars"><span>RG</span><span>IA</span><span>✓</span></div><div>Dados oficiais do <b>PNCP</b><br><small>7 dias de teste · sem cartão</small></div></div>
+  </div>
+  <div class="hero-preview">
+    <div class="preview-glow"></div>
+    <div class="mini-window">
+      <div class="window-top"><span class="window-dots"><i></i><i></i><i></i></span><span>Visão geral das oportunidades</span><span class="live-indicator">● Atualizado</span></div>
+      <div class="window-content">
+        <div class="window-welcome"><div><small>SEU RADAR DE NEGÓCIOS</small><h3>As melhores oportunidades</h3><p>Uma seleção feita para o seu segmento.</p></div><div class="square-icon">◈</div></div>
+        <div class="stats-grid">
+          <div class="stat-tile"><small>Oportunidades</small><strong>24</strong><span>Exemplo ilustrativo</span></div>
+          <div class="stat-tile"><small>Alta aderência</small><strong>08</strong><span>Exemplo ilustrativo</span></div>
+          <div class="stat-tile"><small>Acompanhando</small><strong>05</strong><span>Exemplo ilustrativo</span></div>
+        </div>
+        <div class="preview-label">OPORTUNIDADES EM DESTAQUE</div>
+        <div class="preview-item"><div class="preview-ico">⌘</div><div><b>Desenvolvimento de portal web</b><span>Prefeitura Municipal · MT</span></div><div class="match-tag">98% match</div></div>
+        <div class="preview-item"><div class="preview-ico">▣</div><div><b>Manutenção de sistemas</b><span>Secretaria Estadual · MT</span></div><div class="match-tag">94% match</div></div>
+        <div class="preview-item"><div class="preview-ico">◫</div><div><b>Serviços de hospedagem</b><span>Órgão Público · GO</span></div><div class="match-tag">87% match</div></div>
+      </div>
+    </div>
+    <div class="whatsapp-bubble"><span class="whatsapp-mark">◉</span><div><b>RadarGov no WhatsApp</b><small>Seu resumo de licitações chegou!</small></div><span class="bubble-time">07:30</span></div>
+  </div>
+</div></section>
+<section class="trusted"><div class="container trusted-inner"><span>MAIS INTELIGÊNCIA. MENOS BUSCA MANUAL.</span><b>Portal oficial PNCP</b><b>Filtros por empresa</b><b>Alertas no WhatsApp</b></div></section>
+<section class="section" id="como-funciona"><div class="container">
+  <div class="section-intro"><span class="kicker">COMO FUNCIONA</span><h2>As oportunidades certas.<br>Sem perder horas procurando.</h2><p>Da identificação do seu negócio à notificação diária: seu radar trabalha por você.</p></div>
+  <div class="feature-grid">
+    <article class="feature-card"><span class="feature-number">01</span><div class="feature-icon">▤</div><h3>Cadastre sua empresa</h3><p>Informe o segmento, CNPJ, localização e os serviços ou produtos que você fornece.</p></article>
+    <article class="feature-card"><span class="feature-number">02</span><div class="feature-icon">⌁</div><h3>Filtramos para você</h3><p>Comparamos seu perfil com oportunidades publicadas em fontes oficiais de licitação.</p></article>
+    <article class="feature-card"><span class="feature-number">03</span><div class="feature-icon">✦</div><h3>Receba no WhatsApp</h3><p>Tenha um resumo diário e acompanhe detalhes e links dos editais no painel.</p></article>
+  </div>
+</div></section>
+<section class="section section-muted"><div class="container split-section"><div><span class="kicker">FEITO PARA QUEM QUER CRESCER</span><h2>Pare de procurar.<br><em>Comece a competir.</em></h2><p>Com oportunidades centralizadas, você dedica mais tempo à preparação das propostas e menos tempo à pesquisa.</p><ul class="tick-list"><li>Filtros de compatibilidade por palavras-chave</li><li>Busca por região e tipo de contratação</li><li>Resumo de edital com IA, quando habilitado</li><li>Favoritos e acompanhamento no painel</li></ul><a href="/cadastro" class="btn btn-dark">Experimente grátis ↗</a></div><div class="highlight-panel"><div class="glow-ring"></div><div class="highlight-number">98<span>%</span></div><h3>Índice de compatibilidade</h3><p>Exemplo ilustrativo de uma oportunidade altamente alinhada ao perfil da empresa.</p><div class="highlight-bars"><span></span><span></span><span></span><span></span><span></span></div></div></div></section>
+<section class="section" id="precos"><div class="container"><div class="section-intro"><span class="kicker">PLANOS TRANSPARENTES</span><h2>Seu próximo contrato público<br>pode começar aqui.</h2><p>Escolha o nível ideal para sua empresa. Os valores abaixo são mensais.</p></div>
+<div class="pricing-grid">
+{% for key,price in plans.items() %}
+<article class="price-card {% if key == 'profissional' %}featured{% endif %}">
+  {% if key == 'profissional' %}<span class="popular">MAIS COMPLETO</span>{% endif %}
+  <h3>{{key|capitalize}}</h3><div class="price">{{currency(price)}} <small>/mês</small></div>
+  <p>{% if key == 'essencial' %}Para começar a aproveitar compras públicas.{% elif key == 'profissional' %}Para empresas que querem análise e velocidade.{% else %}Para acompanhar mais de um negócio.{% endif %}</p>
+  <div class="price-divider"></div>
+  <ul class="tick-list"><li>Oportunidades personalizadas</li><li>Painel e favoritos</li><li>Resumo diário via WhatsApp*</li><li>{% if key == 'essencial' %}1 empresa{% elif key == 'profissional' %}Análises por IA*{% else %}Recursos empresariais em evolução{% endif %}</li></ul>
+  <a class="btn {% if key == 'profissional' %}btn-primary{% else %}btn-outline{% endif %}" href="/cadastro">Começar teste grátis ↗</a>
+</article>
+{% endfor %}
+</div><p class="small-note">* Recursos sujeitos à configuração das integrações, aprovação de templates e limites operacionais. Recursos empresariais adicionais serão liberados progressivamente.</p></div></section>
+<section class="cta-section" id="contato"><div class="container cta-inner"><div><span class="kicker">SEU RADAR ESTÁ PRONTO PARA COMEÇAR</span><h2>Encontre mais oportunidades.<br>Com menos esforço.</h2><p>Teste gratuitamente por 7 dias.</p></div><a class="btn btn-primary" href="/cadastro">Criar minha conta ↗</a></div></section>
+{% endblock %}

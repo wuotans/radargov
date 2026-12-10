@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'signup' %}Criar conta{% else %}Entrar{% endif %} · RadarGov{% endblock %}
+{% block content %}
+<main class="auth-layout"><div class="auth-aside"><span class="kicker">RADARGOV INTELLIGENCE</span><h1>Mais oportunidades.<br><em>Menos trabalho.</em></h1><p>Transforme dados públicos em novas possibilidades para sua empresa.</p><div class="aside-orbit">◈</div></div>
+<div class="auth-panel"><div class="form-box"><span class="eyebrow">BEM-VINDO AO RADARGOV</span><h2>{% if mode == 'signup' %}Crie sua conta{% else %}Acesse seu radar{% endif %}</h2><p>{% if mode == 'signup' %}Comece com 7 dias gratuitos, sem cartão de crédito.{% else %}Veja as licitações selecionadas para você.{% endif %}</p>
+{% if error %}<div class="alert alert-error" role="alert">{{error}}</div>{% endif %}
+<form method="post" action="{% if mode == 'signup' %}/cadastro{% else %}/entrar{% endif %}" class="form-stack">
+<input type="hidden" name="csrf" value="{{csrf}}">
+{% if mode == 'signup' %}<label>Seu nome<input name="name" maxlength="140" required autocomplete="name" placeholder="Como podemos chamar você?"></label>{% endif %}
+<label>E-mail<input name="email" type="email" required autocomplete="email" placeholder="voce@empresa.com.br"></label>
+<label>Senha<input name="password" type="password" required minlength="{% if mode == 'signup' %}10{% else %}1{% endif %}" autocomplete="{% if mode == 'signup' %}new-password{% else %}current-password{% endif %}" placeholder="Sua senha"></label>
+<button class="btn btn-primary btn-full" type="submit">{% if mode == 'signup' %}Criar conta gratuita{% else %}Entrar na plataforma{% endif %} ↗</button>
+</form><p class="form-switch">{% if mode == 'signup' %}Já possui conta? <a href="/entrar">Entrar</a>{% else %}Ainda não tem conta? <a href="/cadastro">Começar grátis</a>{% endif %}</p>
+</div></div></main>{% endblock %}

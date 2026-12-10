@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Assinatura · RadarGov{% endblock %}
+{% block content %}<main class="dashboard-bg"><div class="container page-content"><div class="section-intro"><span class="kicker">PLANOS E ASSINATURA</span><h1>Escolha seu plano</h1><p>Todos os planos incluem acesso ao radar. O pagamento é processado pelo Asaas.</p></div>
+{% if error %}<div class="alert alert-error">{{error}}</div>{% endif %}
+{% if request.query_params.get('status') == 'aguardando' %}<div class="alert alert-warning">Assinatura criada. Aguarde a confirmação do pagamento pelo Asaas; a ativação é automática após o webhook. Consulte a cobrança nos canais do Asaas.</div>{% endif %}
+{% if request.query_params.get('status') == 'existente' %}<div class="alert alert-warning">Já existe uma assinatura em processamento ou ativa. Evitamos criar cobranças duplicadas.</div>{% endif %}
+{% if user %}<div class="status-strip">Seu status: <b>{{user.status}}</b> · Plano: <b>{{user.plan}}</b> · Fim do teste: <b>{{user.trial_until}}</b></div>{% endif %}
+<div class="pricing-grid">{% for key,price in plans.items() %}<div class="price-card {% if key == 'profissional' %}featured{% endif %}"><h3>{{key|capitalize}}</h3><div class="price">{{currency(price)}} <small>/mês</small></div><p>Alertas personalizados, oportunidades e painel do cliente.</p><ul class="tick-list"><li>Coleta de dados oficiais</li><li>Correspondências por segmento</li><li>WhatsApp com consentimento*</li><li>Histórico de oportunidades</li></ul>{% if user %}
+<form method="post" action="/assinar"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="plan" value="{{key}}"><button class="btn btn-primary btn-full" type="submit" {% if user.asaas_subscription %}disabled{% endif %}>Assinar {{key|capitalize}} ↗</button></form>
+{% else %}<a class="btn btn-primary btn-full" href="/cadastro">Criar conta ↗</a>{% endif %}</div>{% endfor %}</div><p class="small-note">* Para disparos reais é necessário cadastrar um template aprovado na Meta. A seleção do plano gera uma assinatura no Asaas; esta aplicação não coleta dados de cartão.</p></div></main>{% endblock %}

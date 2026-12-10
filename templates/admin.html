@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Administração · RadarGov{% endblock %}
+{% block content %}<main class="dashboard-bg"><div class="container app-shell"><div class="page-heading"><div><span class="kicker">ADMINISTRAÇÃO</span><h1>Visão operacional</h1><p>Indicadores do banco de dados do RadarGov.</p></div></div>
+<div class="dashboard-stats"><div class="metric"><span>USUÁRIOS</span><strong>{{users}}</strong></div><div class="metric"><span>LICITAÇÕES COLETADAS</span><strong>{{opportunities}}</strong></div><div class="metric"><span>CORRESPONDÊNCIAS</span><strong>{{matches}}</strong></div><div class="metric"><span>ALERTAS ENVIADOS</span><strong>{{sends}}</strong></div></div>
+<div class="white-panel"><h2>Últimos cadastros</h2><div class="responsive-table"><table><thead><tr><th>Usuário</th><th>E-mail</th><th>Plano</th><th>Status</th><th>Cadastro</th></tr></thead><tbody>{% for u in recent %}<tr><td>{{u.name}}</td><td>{{u.email}}</td><td>{{u.plan}}</td><td><span class="status-pill">{{u.status}}</span></td><td>{{u.created_at[:10]}}</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="white-panel"><h2>Operação de coleta e notificações</h2><p>Execute os comandos abaixo em cron no servidor. Eles foram separados da aplicação web para evitar interrupções e timeouts nas requisições dos clientes.</p><code>python -m app.jobs collect</code><code>python -m app.jobs digest</code><p class="field-hint">Recomenda-se executar a coleta ao longo do dia e o digest uma vez por dia útil às 7h30 (America/Cuiaba).</p></div>
+</div></main>{% endblock %}
