@@ -88,8 +88,10 @@ def asaas_request(method: str, path: str, payload: dict) -> dict:
         raise RuntimeError("ASAAS_API_KEY ausente")
     base = os.getenv("ASAAS_BASE_URL", "https://api-sandbox.asaas.com/v3").rstrip("/")
     with httpx.Client(timeout=25) as client:
-        response = client.request(method, base + path, json=payload,
-            headers={"access_token":token,"Content-Type":"application/json","User-Agent":"RadarGov/1.0"})
+        request_args = {"json":payload} if method.upper() in ("POST","PUT","PATCH") else {}
+        response = client.request(method, base + path,
+            headers={"access_token":token,"Content-Type":"application/json","User-Agent":"RadarGov/1.0"},
+            **request_args)
         response.raise_for_status()
         return response.json() if response.content else {}
 
@@ -126,7 +128,7 @@ def send_whatsapp(phone: str, company: str, count: int, dashboard: str) -> dict:
     if len(digits) not in (12,13) or not digits.startswith("55"):
         raise ValueError("Telefone deve estar no formato 55DDDNUMERO")
     template = os.getenv("WHATSAPP_TEMPLATE","radargov_resumo_diario")
-    version = os.getenv("WHATSAPP_GRAPH_VERSION","v23.0")
+    version = os.getenv("WHATSAPP_GRAPH_VERSION","v27.0")
     payload = {"messaging_product":"whatsapp","to":digits,"type":"template",
       "template":{"name":template,"language":{"code":"pt_BR"},
       "components":[{"type":"body","parameters":[
