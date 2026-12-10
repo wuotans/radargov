@@ -1,0 +1,2 @@
+<?php
+return ['dsn'=>'mysql:host=localhost;dbname=CPANEL_radargov;charset=utf8mb4','db_user'=>'CPANEL_user','db_password'=>'CHANGE_ME','base_url'=>'https://radargov.example.com','asaas_url'=>'https://api-sandbox.asaas.com/v3','asaas_key'=>'','asaas_webhook'=>'','gemini_key'=>'','gemini_model'=>'gemini-2.5-flash','wa_token'=>'','wa_phone'=>'','wa_version'=>'v23.0','wa_template'=>'radargov_diario'];
