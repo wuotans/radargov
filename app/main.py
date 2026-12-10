@@ -353,7 +353,7 @@ def settings(request: Request,db:Session=Depends(get_db)):
 
 @app.post("/configuracoes")
 def save_settings(request: Request, csrf:str=Form(...),company_name:str=Form(...),
-      cnpj:str=Form(""),keywords:str=Form(""),uf:str=Form(""),city:str=Form(""),
+      cnpj:str=Form(""),cnae:str=Form(""),keywords:str=Form(""),uf:str=Form(""),city:str=Form(""),
       phone:str=Form(""),min_score:int=Form(65),opt_in:bool=Form(False),
       db:Session=Depends(get_db)):
     check_csrf(request,csrf)
@@ -373,6 +373,7 @@ def save_settings(request: Request, csrf:str=Form(...),company_name:str=Form(...
         db.add(company)
     company.name=company_name.strip()[:255]
     company.cnpj=digits
+    company.cnae=cnae.strip()[:80]
     company.keywords=keywords[:1500]
     company.uf=uf.strip().upper()[:2]
     company.city=city.strip()[:140]
