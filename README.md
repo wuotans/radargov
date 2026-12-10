@@ -24,7 +24,7 @@ SaaS multiempresa de monitoramento de licitações públicas, com captura do **P
 
 Requer Python 3.11+.
 
-\`\`\`bash
+`\`\`bash
 git clone https://github.com/wuotans/radargov.git
 cd radargov
 python3 -m venv .venv
@@ -89,7 +89,7 @@ Ao usar cron, configure rotação dos logs, métricas e alertas.
 2. Configure \`ASAAS_API_KEY\`, \`ASAAS_BASE_URL\` e \`ASAAS_WEBHOOK_TOKEN\`.
 3. No Asaas, cadastre a URL pública \`https://SEU-DOMINIO/webhooks/asaas\` e o mesmo token de autenticação.
 4. Eventos de pagamento confirmados/recebidos ativam o plano. Eventos de atraso ou estorno suspendem. Webhook autentica o cabeçalho \`asaas-access-token\`.
-5. **Antes de cobrar clientes reais**, implemente e valide o fluxo de visualização da primeira fatura, cancelamento de assinatura e atualização de planos. A versão inicial cria a assinatura via API e acompanha os webhooks, mas a interface de checkout/cancelamento não está concluída.
+5. **Antes de cobrar clientes reais**, implemente e valide o fluxo de visualização da primeira fatura, cancelamento de assinatura e atualização de planos. A versão inicial cria a assinatura via API, tenta localizar a primeira fatura e acompanha os webhooks. O cancelamento de assinatura ainda requer implementação e validação antes de produção.
 
 **Nunca** marque assinaturas como pagas pela resposta do navegador.
 
