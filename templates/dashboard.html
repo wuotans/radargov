@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Meu radar · RadarGov{% endblock %}
 {% block content %}<main class="dashboard-bg"><div class="container app-shell">
-<div class="page-heading"><div><span class="kicker">PAINEL DO CLIENTE</span><h1>Bom dia, {{user.name.split(' ')[0]}} <span>✦</span></h1><p>As oportunidades selecionadas para a sua empresa.</p></div><a class="btn btn-outline" href="/configuracoes">⚙ Ajustar filtros</a></div>
+<div class="page-heading"><div><span class="kicker">PAINEL DO CLIENTE</span><h1>Bom dia, {{user.name.split(' ')[0]}} <span>✦</span></h1><p>As oportunidades selecionadas para a sua empresa.</p></div><div class="detail-actions"><a class="btn btn-outline" href="/empresas">◈ Trocar empresa</a><a class="btn btn-outline" href="/configuracoes">⚙ Ajustar filtros</a></div></div>
 {% if not company %}<div class="empty-card"><div class="empty-icon">◈</div><h2>Configure seu radar</h2><p>Cadastre sua empresa e as palavras-chave para começar a receber oportunidades.</p><a href="/configuracoes" class="btn btn-primary">Configurar agora ↗</a></div>
 {% else %}
 {% if not active %}<div class="alert alert-warning">Sua assinatura está inativa ou o teste terminou. <a href="/planos">Ver planos</a>. Os alertas estão pausados.</div>{% endif %}
