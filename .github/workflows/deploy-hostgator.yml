@@ -12,6 +12,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -20,36 +21,35 @@ jobs:
       - name: Validate PHP
         run: find php -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Prepare release
-        run: |
-          mkdir -p release/private release/public
-          cp php/bootstrap.php php/cron.php php/config.example.php release/private/
-          cp -a php/public/. release/public/
-      - name: Set private path
         env:
-          CPANEL_USER: ${{ vars.CPANEL_USER }}
+          FTP_DIR: ${{ secrets.FTP_SERVER_DIR }}
         run: |
-          [[ "$CPANEL_USER" =~ ^[a-zA-Z0-9_]+$ ]] || { echo "Configure CPANEL_USER"; exit 1; }
-          sed -i "s|dirname(__DIR__).'/bootstrap.php'|'/home/$CPANEL_USER/radargov-private/bootstrap.php'|" release/public/index.php
-          php -l release/public/index.php
-      - name: Upload private application
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+          set -euo pipefail
+          if [[ "$FTP_DIR" != "./" ]]; then
+            echo "::error::Configure FTP_SERVER_DIR como ./ para a conta FTP restrita ao subdomínio RadarGov"
+            exit 1
+          fi
+          mkdir -p release
+          cp php/bootstrap.php php/cron.php php/config.example.php php/public/index.php php/public/style.css php/public/.htaccess release/
+          # A aplicação encontra os arquivos privados na mesma pasta de publicação.
+          sed -i "s|require dirname(__DIR__).'/bootstrap.php';|require __DIR__.'/bootstrap.php';|" release/index.php
+          # Impedir acesso HTTP a configuração, coletor e bootstrap.
+          cat >> release/.htaccess <<'HTACCESS'
+          <FilesMatch "^(bootstrap|cron|config|config\.example)\.php$">
+          Require all denied
+          </FilesMatch>
+          <FilesMatch "^\.ftp-deploy-sync-state\.json$">
+          Require all denied
+          </FilesMatch>
+          HTACCESS
+          php -l release/index.php
+      - name: Sync HostGator
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: strict
-          local-dir: release/private/
-          server-dir: radargov-private/
-          state-name: .radargov-private-deploy.json
-      - name: Upload public application
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: strict
-          local-dir: release/public/
-          server-dir: ${{ vars.FTP_PUBLIC_DIR }}
-          state-name: .radargov-public-deploy.json
+          local-dir: ./release/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          dangerous-clean-slate: false
+          log-level: minimal
