@@ -16,7 +16,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-from sqlalchemy import create_engine, Column, Integer, String, Boolean, Float, ForeignKey, UniqueConstraint, select, func, Text
+from sqlalchemy import create_engine, Column, Integer, String, Boolean, Float, ForeignKey, UniqueConstraint, select, func, Text, delete
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from sqlalchemy.exc import IntegrityError
 from pwdlib import PasswordHash
@@ -46,6 +46,7 @@ class User(Base):
     trial_until = Column(String(32), nullable=False)
     asaas_customer = Column(String(100), default="")
     asaas_subscription = Column(String(100), unique=True, nullable=True)
+    active_company_id = Column(Integer, nullable=True)
     invoice_url = Column(Text, default="")
     created_at = Column(String(32), default=lambda:datetime.now(TZ).isoformat())
 
@@ -53,7 +54,7 @@ class User(Base):
 class Company(Base):
     __tablename__ = "companies"
     id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     name = Column(String(255), nullable=False)
     cnpj = Column(String(14), default="")
     cnae = Column(String(80), default="")
@@ -170,7 +171,11 @@ def authenticated(request: Request, db: Session) -> User:
 
 
 def owner_company(user: User, db: Session) -> Optional[Company]:
-    return db.scalar(select(Company).where(Company.user_id==user.id))
+    if user.active_company_id:
+        item=db.get(Company,user.active_company_id)
+        if item and item.user_id==user.id:
+            return item
+    return db.scalar(select(Company).where(Company.user_id==user.id).order_by(Company.id))
 
 
 def local_currency(n):
@@ -362,6 +367,7 @@ def save_settings(request: Request, csrf:str=Form(...),company_name:str=Form(...
     phone="".join(ch for ch in phone if ch.isdigit())
     if opt_in and (len(phone) not in (12,13) or not phone.startswith("55")):
         return render(request,"settings.html",db,error="Para receber alertas, informe WhatsApp com DDI 55",success="")
+    created_new = company is None
     if not company:
         company=Company(user_id=user.id,name=company_name.strip()[:255])
         db.add(company)
@@ -374,6 +380,9 @@ def save_settings(request: Request, csrf:str=Form(...),company_name:str=Form(...
     company.min_score=min_score
     company.opt_in=opt_in
     db.commit()
+    if created_new:
+        user.active_company_id = company.id
+        db.commit()
     # Recalcula correspondências já coletadas ao atualizar os filtros.
     for opp in db.scalars(select(Opportunity)).all():
         score=score_opportunity(company,opp)
@@ -385,6 +394,61 @@ def save_settings(request: Request, csrf:str=Form(...),company_name:str=Form(...
             db.add(Match(company_id=company.id,opportunity_ref=opp.ref,score=score))
     db.commit()
     return render(request,"settings.html",db,error="",success="Preferências salvas e oportunidades reclassificadas")
+
+
+@app.get("/empresas",response_class=HTMLResponse)
+def list_companies(request:Request,db:Session=Depends(get_db)):
+    user=authenticated(request,db)
+    companies=db.scalars(select(Company).where(Company.user_id==user.id).order_by(Company.id)).all()
+    limit = 5 if user.plan=="empresarial" and active_user(user) else 1
+    return render(request,"companies.html",db,companies=companies,limit=limit,error="")
+
+
+@app.post("/empresas/nova")
+def new_company(request:Request,csrf:str=Form(...),db:Session=Depends(get_db)):
+    check_csrf(request,csrf)
+    user=authenticated(request,db)
+    limit = 5 if user.plan=="empresarial" and active_user(user) else 1
+    companies=db.scalars(select(Company).where(Company.user_id==user.id)).all()
+    if len(companies)>=limit:
+        return render(request,"companies.html",db,companies=companies,limit=limit,
+                      error="O limite do seu plano foi atingido. Faça upgrade para incluir até cinco empresas.")
+    item=Company(user_id=user.id,name="Nova empresa",keywords="",min_score=65)
+    db.add(item)
+    db.flush()
+    user.active_company_id=item.id
+    db.commit()
+    return redirect("/configuracoes")
+
+
+@app.post("/empresas/{company_id}/selecionar")
+def select_company(request:Request,company_id:int,csrf:str=Form(...),db:Session=Depends(get_db)):
+    check_csrf(request,csrf)
+    user=authenticated(request,db)
+    item=db.get(Company,company_id)
+    if not item or item.user_id != user.id:
+        raise HTTPException(404,"Empresa não encontrada")
+    user.active_company_id=item.id
+    db.commit()
+    return redirect("/dashboard")
+
+
+@app.post("/empresas/{company_id}/excluir")
+def delete_company(request:Request,company_id:int,csrf:str=Form(...),db:Session=Depends(get_db)):
+    check_csrf(request,csrf)
+    user=authenticated(request,db)
+    item=db.get(Company,company_id)
+    if not item or item.user_id != user.id:
+        raise HTTPException(404,"Empresa não encontrada")
+    db.execute(delete(Match).where(Match.company_id==item.id))
+    db.execute(delete(Dispatch).where(Dispatch.company_id==item.id))
+    db.delete(item)
+    db.flush()
+    if user.active_company_id==company_id:
+        next_company=db.scalar(select(Company).where(Company.user_id==user.id).order_by(Company.id))
+        user.active_company_id=next_company.id if next_company else None
+    db.commit()
+    return redirect("/empresas")
 
 
 @app.post("/api/cnpj")
