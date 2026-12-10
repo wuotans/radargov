@@ -1,6 +1,6 @@
 """Execute com: python -m app.jobs collect | digest (via cron externo)."""
 import argparse
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from app.main import SessionLocal, init_db, Company, Opportunity, Match, Dispatch, User, score_opportunity, active_user
@@ -37,6 +37,7 @@ def collect():
 def digest():
     init_db()
     today = datetime.now(TZ).date().isoformat()
+    since = (datetime.now(TZ).date()-timedelta(days=1)).isoformat()
     base = os.getenv("BASE_URL","http://localhost:8000").rstrip("/")
     sent = 0
     with SessionLocal() as db:
@@ -49,7 +50,7 @@ def digest():
             matches = db.scalars(select(Match).where(Match.company_id==company.id,
                            Match.score >= company.min_score)).all()
             count = sum(1 for match in matches if (opp:=db.get(Opportunity,match.opportunity_ref))
-                        and opp.published >= today and (not opp.deadline or opp.deadline >= today))
+                        and opp.published >= since and (not opp.deadline or opp.deadline >= today))
             if not count:
                 continue
             # Só registrar após confirmação da API. Reexecuções são idempotentes pelo dia.
