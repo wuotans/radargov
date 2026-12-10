@@ -328,7 +328,7 @@ def favorite(request: Request,ref:str,csrf:str=Form(...),db:Session=Depends(get_
 def analyze(request: Request,ref:str,csrf:str=Form(...),db:Session=Depends(get_db)):
     check_csrf(request,csrf)
     user=authenticated(request,db)
-    if not active_user(user):
+    if not active_user(user) or (user.status != "trial" and user.plan not in ("profissional","empresarial")):
         return redirect("/planos")
     _, match, opp=allowed_opportunity(user,ref.replace("~","/"),db)
     if not match.summary:
@@ -422,7 +422,7 @@ def subscribe(request:Request,csrf:str=Form(...),plan:str=Form(...),db:Session=D
         return redirect("/configuracoes")
     if plan not in PLANS:
         raise HTTPException(422,"Plano inválido")
-    if user.asaas_subscription and user.status in ("active","pending"):
+    if user.asaas_subscription:
         return redirect("/planos?status=existente")
     try:
         result=create_subscription(company.name,user.email,company.cnpj or "",plan)
